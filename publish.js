@@ -14,16 +14,9 @@ const FILES_TO_UPLOAD = [
 ];
 
 async function main() {
-  // 0. Load .env if exists
-  const envPath = path.join(__dirname, '.env');
-  if (fs.existsSync(envPath)) {
-    const envContent = fs.readFileSync(envPath, 'utf8');
-    for (const line of envContent.split(/\r?\n/)) {
-      if (line.startsWith('GITHUB_TOKEN=')) {
-        process.env.GITHUB_TOKEN = line.substring('GITHUB_TOKEN='.length).trim();
-      }
-    }
-  }
+  // 0. GitHub token must come from a real environment variable (CI secret or
+  // shell export), never from a plaintext file on disk, which risks being
+  // accidentally committed to the repository.
 
   // 1. Read manifest.json to get version
   let manifest;
