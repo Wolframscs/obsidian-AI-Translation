@@ -1,6 +1,6 @@
 {
   "name": "obsidian-ai-translation",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Lightweight translation plugin supporting DeepSeek, Tongyi Qianwen, Doubao, Google Gemini, and custom models.",
   "main": "main.js",
   "scripts": {

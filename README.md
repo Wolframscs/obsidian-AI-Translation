@@ -56,7 +56,8 @@ In Obsidian **Settings** > **AI Translation**:
 #### Custom API / Local Ollama Support
 Compatible with any OpenAI-standard endpoint:
 - **Provider**: `Custom API`
-- **URL**: e.g., `http://localhost:11434/v1/chat/completions` (for local Ollama) or `https://api.your-proxy.com/v1/chat/completions`
+- **URL**: e.g., `http://localhost:11434/v1` (for local Ollama) or `https://api.your-proxy.com/v1`
+- **Endpoint Path**: `/chat/completions` (default, automatically appended to URL)
 - **Model**: e.g., `llama3`, `deepseek-r1`, etc.
 
 ---
@@ -105,7 +106,7 @@ Compatible with any OpenAI-standard endpoint:
 1. **AI Provider**: 选择 `DeepSeek`。
 2. **API Key**: 输入您的 DeepSeek API Key（可在 [DeepSeek 开放平台](https://platform.deepseek.com/api_keys) 获取）。
 ![获取 API Key](https://raw.githubusercontent.com/Wolframscs/PIC-Vault/main/pic/20260210210037018.png)
-3. **Model**: 选择所需的预设模型（例如 `deepseek-chat`）。
+3. **Model**: 选择所需的预设模型（例如 `deepseek-flash`）。
 ![选择模型](https://raw.githubusercontent.com/Wolframscs/PIC-Vault/main/pic/20260210210037019.png)
 4. **测试连接**: 点击 **Test Connection** 按钮，若连接成功，会弹出 Success 提示。
 ![测试连接](https://raw.githubusercontent.com/Wolframscs/PIC-Vault/main/pic/20260210210037020.png)
@@ -127,29 +128,31 @@ Compatible with any OpenAI-standard endpoint:
 
 ### 4. 其他预设大模型配置
 对于以下预设模型，请输入对应的 API Key 并选择或指定模型：
-- **OpenAI**: 支持 `gpt-4o`、`gpt-4o-mini` 等模型。
-- **Anthropic Claude**: 支持 `claude-3-5-sonnet-latest` 等模型（支持 Claude 独有的 API 规范和系统提示词格式）。
-- **Google Gemini**: 支持 `gemini-2.5-flash`、`gemini-2.5-pro` 等模型。
-- **硅基流动 (SiliconFlow)**: 支持 `deepseek-ai/DeepSeek-V3`、`deepseek-ai/DeepSeek-R1` 等。
-- **月之暗面 (Kimi)**: 支持 `moonshot-v1-8k` 等。
-- **智谱清言 (GLM)**: 支持 `glm-4-flash` 等。
-- **OpenRouter**: 支持多种聚合模型。
-- **Groq**: 提供极速推理服务，支持 Llama 3.3 等。
+- **OpenAI**: 支持 `gpt-6.2-sol`、`gpt-6.2-astra`、`gpt-6-luna` 等模型。
+- **Anthropic Claude**: 支持 `claude-sonnet-5-5`、`claude-opus-5-5`、`claude-haiku-5-5` 等模型（支持 Claude 独有的 API 规范和系统提示词格式）。
+- **Google Gemini**: 支持 `gemini-3.8-flash`、`gemini-4-neon`、`gemini-4-argon` 等模型。
+- **硅基流动 (SiliconFlow)**: 支持 `deepseek-ai/DeepSeek-V4-Flash`、`deepseek-ai/DeepSeek-V4-Pro`、`Qwen/Qwen3.8-27B` 等。
+- **月之暗面 (Kimi)**: 支持 `kimi-k3.1-pro`、`kimi-k3.1-pro-highspeed`、`kimi-k3` 等。
+- **智谱清言 (GLM)**: 支持 `glm-5.4`、`glm-5.3-flash`、`glm-5.3` 等。
+- **OpenRouter**: 支持 `deepseek/deepseek-v4-flash`、`anthropic/claude-sonnet-5.5`、`google/gemini-3.8-flash` 等多种聚合模型。
+- **Groq**: 提供极速推理服务，支持 `openai/gpt-oss-120b`、`qwen/qwen3.8-27b`、`llama-3.3-70b-versatile` 等。
 
 ### 5. 自定义接口 (Custom API) 配置示例
 本插件支持任意兼容 OpenAI 规范的自定义接口（如本地部署的 Ollama 或第三方中转代理）。
 
 #### 本地 Ollama 部署
 - **AI Provider**: `Custom API (自定义 API)`
-- **Custom API URL**: `http://localhost:11434/v1/chat/completions`
+- **Custom API URL**: `http://localhost:11434/v1`
+- **Custom API Endpoint Path**: `/chat/completions`（默认）
 - **Custom API Key**: 留空
 - **Custom Model ID**: `llama3`（或本地已下载的其他模型名称）
 
 #### 第三方兼容代理
 - **AI Provider**: `Custom API (自定义 API)`
-- **Custom API URL**: 填写您的代理 API 完整端点地址（例如 `https://api.example.com/v1/chat/completions`）
+- **Custom API URL**: 填写您的代理 API 基础地址（例如 `https://api.example.com/v1`）
+- **Custom API Endpoint Path**: 默认为 `/chat/completions`（会自动与上方 URL 拼接；若上方已填写完整地址则不会重复拼接，也可留空）
 - **Custom API Key**: 填写对应的 API 密钥
-- **Custom Model ID**: 填写对应模型的 ID（如 `gpt-4o`）
+- **Custom Model ID**: 填写对应模型的 ID（如 `gpt-6.2-sol`）
 
 ---
 
@@ -192,4 +195,4 @@ Compatible with any OpenAI-standard endpoint:
 1. **API Key**: 确保填写的 API Key 正确无误且未超出账单限额。
 2. **网络连通性**: 确保您的网络能够正常请求对应服务商的 API 端点。
 3. **火山引擎豆包**: 确认填写的 Model 字段是有效的 **终端节点 ID** (Endpoint ID)，而不是模型通用名称。
-4. **自定义端点**: 使用自定义 API 时，请确保填写的 URL 是包含路径的完整地址（例如必须以 `/chat/completions` 结尾）。
+4. **自定义端点**: 使用自定义 API 时，插件会自动将 **Custom API URL** 与 **Custom API Endpoint Path**（默认 `/chat/completions`）拼接为最终请求地址；若需要非标准路径，可修改或清空 Endpoint Path。

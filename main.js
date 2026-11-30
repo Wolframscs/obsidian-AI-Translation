@@ -3,28 +3,29 @@ const { Plugin, PluginSettingTab, Setting, Notice, requestUrl } = require('obsid
 const DEFAULT_SETTINGS = {
 	provider: 'deepseek',
 	deepseekKey: '',
-	deepseekModel: 'deepseek-chat',
+	deepseekModel: 'deepseek-flash',
 	qwenKey: '',
 	qwenModel: 'qwen-plus',
 	doubaoKey: '',
 	doubaoModel: '',
 	geminiKey: '',
-	geminiModel: 'gemini-2.5-flash',
+	geminiModel: 'gemini-3.8-flash',
 	openaiKey: '',
-	openaiModel: 'gpt-4o',
+	openaiModel: 'gpt-6.2-sol',
 	claudeKey: '',
-	claudeModel: 'claude-3-7-sonnet-latest',
+	claudeModel: 'claude-sonnet-5-5',
 	siliconflowKey: '',
-	siliconflowModel: 'deepseek-ai/DeepSeek-V3',
+	siliconflowModel: 'deepseek-ai/DeepSeek-V4-Flash',
 	moonshotKey: '',
-	moonshotModel: 'moonshot-v1-auto',
+	moonshotModel: 'kimi-k3.1-pro',
 	zhipuKey: '',
-	zhipuModel: 'glm-4-plus',
+	zhipuModel: 'glm-5.4',
 	openrouterKey: '',
-	openrouterModel: 'deepseek/deepseek-chat',
+	openrouterModel: 'deepseek/deepseek-v4-flash',
 	groqKey: '',
-	groqModel: 'llama-3.3-70b-versatile',
+	groqModel: 'openai/gpt-oss-120b',
 	customUrl: '',
+	customEndpoint: '/chat/completions',
 	customKey: '',
 	customModel: '',
 	systemPrompt: '',
@@ -40,6 +41,19 @@ class Translator {
 		this.settings = settings;
 	}
 
+	buildCustomUrl() {
+		const baseUrl = (this.settings.customUrl || '').trim();
+		if (!baseUrl) return '';
+		const endpoint = (this.settings.customEndpoint !== undefined ? this.settings.customEndpoint : '/chat/completions').trim();
+		if (!endpoint) return baseUrl;
+		const cleanBase = baseUrl.replace(/\/+$/, '');
+		const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+		if (cleanBase.endsWith(cleanEndpoint)) {
+			return cleanBase;
+		}
+		return `${cleanBase}${cleanEndpoint}`;
+	}
+
 	async translate(text) {
 		let url = '';
 		let model = '';
@@ -48,7 +62,7 @@ class Translator {
 		switch (this.settings.provider) {
 			case 'deepseek':
 				url = 'https://api.deepseek.com/chat/completions';
-				model = this.settings.deepseekModel || 'deepseek-chat';
+				model = this.settings.deepseekModel || 'deepseek-flash';
 				apiKey = this.settings.deepseekKey;
 				break;
 			case 'qwen':
@@ -63,46 +77,46 @@ class Translator {
 				break;
 			case 'gemini':
 				url = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
-				model = this.settings.geminiModel || 'gemini-2.5-flash';
+				model = this.settings.geminiModel || 'gemini-3.8-flash';
 				apiKey = this.settings.geminiKey;
 				break;
 			case 'openai':
 				url = 'https://api.openai.com/v1/chat/completions';
-				model = this.settings.openaiModel || 'gpt-4o';
+				model = this.settings.openaiModel || 'gpt-6.2-sol';
 				apiKey = this.settings.openaiKey;
 				break;
 			case 'claude':
 				url = 'https://api.anthropic.com/v1/messages';
-				model = this.settings.claudeModel || 'claude-3-7-sonnet-latest';
+				model = this.settings.claudeModel || 'claude-sonnet-5-5';
 				apiKey = this.settings.claudeKey;
 				break;
 			case 'siliconflow':
 				url = 'https://api.siliconflow.cn/v1/chat/completions';
-				model = this.settings.siliconflowModel || 'deepseek-ai/DeepSeek-V3';
+				model = this.settings.siliconflowModel || 'deepseek-ai/DeepSeek-V4-Flash';
 				apiKey = this.settings.siliconflowKey;
 				break;
 			case 'moonshot':
 				url = 'https://api.moonshot.cn/v1/chat/completions';
-				model = this.settings.moonshotModel || 'moonshot-v1-auto';
+				model = this.settings.moonshotModel || 'kimi-k3.1-pro';
 				apiKey = this.settings.moonshotKey;
 				break;
 			case 'zhipu':
 				url = 'https://open.bigmodel.cn/api/paas/v4/chat/completions';
-				model = this.settings.zhipuModel || 'glm-4-plus';
+				model = this.settings.zhipuModel || 'glm-5.4';
 				apiKey = this.settings.zhipuKey;
 				break;
 			case 'openrouter':
 				url = 'https://openrouter.ai/api/v1/chat/completions';
-				model = this.settings.openrouterModel || 'deepseek/deepseek-chat';
+				model = this.settings.openrouterModel || 'deepseek/deepseek-v4-flash';
 				apiKey = this.settings.openrouterKey;
 				break;
 			case 'groq':
 				url = 'https://api.groq.com/openai/v1/chat/completions';
-				model = this.settings.groqModel || 'llama-3.3-70b-versatile';
+				model = this.settings.groqModel || 'openai/gpt-oss-120b';
 				apiKey = this.settings.groqKey;
 				break;
 			case 'custom':
-				url = this.settings.customUrl;
+				url = this.buildCustomUrl();
 				model = this.settings.customModel;
 				apiKey = this.settings.customKey;
 				break;
@@ -230,7 +244,7 @@ class Translator {
 		switch (provider) {
 			case 'deepseek':
 				url = 'https://api.deepseek.com/chat/completions';
-				targetModel = model || 'deepseek-chat';
+				targetModel = model || 'deepseek-flash';
 				break;
 			case 'qwen':
 				url = 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions';
@@ -241,38 +255,38 @@ class Translator {
 				break;
 			case 'gemini':
 				url = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
-				targetModel = model || 'gemini-2.5-flash';
+				targetModel = model || 'gemini-3.8-flash';
 				break;
 			case 'openai':
 				url = 'https://api.openai.com/v1/chat/completions';
-				targetModel = model || 'gpt-4o';
+				targetModel = model || 'gpt-6.2-sol';
 				break;
 			case 'claude':
 				url = 'https://api.anthropic.com/v1/messages';
-				targetModel = model || 'claude-3-7-sonnet-latest';
+				targetModel = model || 'claude-sonnet-5-5';
 				break;
 			case 'siliconflow':
 				url = 'https://api.siliconflow.cn/v1/chat/completions';
-				targetModel = model || 'deepseek-ai/DeepSeek-V3';
+				targetModel = model || 'deepseek-ai/DeepSeek-V4-Flash';
 				break;
 			case 'moonshot':
 				url = 'https://api.moonshot.cn/v1/chat/completions';
-				targetModel = model || 'moonshot-v1-auto';
+				targetModel = model || 'kimi-k3.1-pro';
 				break;
 			case 'zhipu':
 				url = 'https://open.bigmodel.cn/api/paas/v4/chat/completions';
-				targetModel = model || 'glm-4-plus';
+				targetModel = model || 'glm-5.4';
 				break;
 			case 'openrouter':
 				url = 'https://openrouter.ai/api/v1/chat/completions';
-				targetModel = model || 'deepseek/deepseek-chat';
+				targetModel = model || 'deepseek/deepseek-v4-flash';
 				break;
 			case 'groq':
 				url = 'https://api.groq.com/openai/v1/chat/completions';
-				targetModel = model || 'llama-3.3-70b-versatile';
+				targetModel = model || 'openai/gpt-oss-120b';
 				break;
 			case 'custom':
-				url = this.settings.customUrl;
+				url = this.buildCustomUrl();
 				targetModel = model;
 				break;
 		}
@@ -635,63 +649,63 @@ class TranslatorSettingTab extends PluginSettingTab {
 
 			switch (keyPrefix) {
 				case 'deepseek':
-					presetModels = ['deepseek-chat', 'deepseek-reasoner'];
-					modelOptions.push(['deepseek-chat', 'DeepSeek-V3 (deepseek-chat) - Recommended']);
-					modelOptions.push(['deepseek-reasoner', 'DeepSeek-R1 (deepseek-reasoner) - Reasoning']);
+					presetModels = ['deepseek-flash', 'deepseek-v4-pro'];
+					modelOptions.push(['deepseek-flash', 'DeepSeek-V4.1-Flash (deepseek-flash) - Recommended']);
+					modelOptions.push(['deepseek-v4-pro', 'DeepSeek-V4-Pro (deepseek-v4-pro) - Best Quality']);
 					break;
 				case 'qwen':
-					presetModels = ['qwen-plus', 'qwen-max', 'qwen-turbo'];
+					presetModels = ['qwen-plus', 'qwen4-max', 'qwen3.8-flash'];
 					modelOptions.push(['qwen-plus', 'Qwen-Plus (Recommended)']);
-					modelOptions.push(['qwen-max', 'Qwen-Max (Best performance)']);
-					modelOptions.push(['qwen-turbo', 'Qwen-Turbo (Fast & Cost-effective)']);
+					modelOptions.push(['qwen4-max', 'Qwen4-Max (Flagship)']);
+					modelOptions.push(['qwen3.8-flash', 'Qwen3.8-Flash (Fast & Cost-effective)']);
 					break;
 				case 'gemini':
-					presetModels = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
-					modelOptions.push(['gemini-2.5-flash', 'Gemini 2.5 Flash (Recommended)']);
-					modelOptions.push(['gemini-2.5-pro', 'Gemini 2.5 Pro (Best reasoning)']);
-					modelOptions.push(['gemini-2.0-flash', 'Gemini 2.0 Flash (Fast & Stable)']);
+					presetModels = ['gemini-3.8-flash', 'gemini-4-neon', 'gemini-4-argon'];
+					modelOptions.push(['gemini-3.8-flash', 'Gemini 3.8 Flash (Recommended)']);
+					modelOptions.push(['gemini-4-neon', 'Gemini 4 Neon (Fast Flagship)']);
+					modelOptions.push(['gemini-4-argon', 'Gemini 4 Argon (Best Reasoning)']);
 					break;
 				case 'openai':
-					presetModels = ['gpt-4o', 'gpt-4o-mini', 'o3-mini'];
-					modelOptions.push(['gpt-4o', 'GPT-4o (Recommended)']);
-					modelOptions.push(['gpt-4o-mini', 'GPT-4o-mini (Fast & Lightweight)']);
-					modelOptions.push(['o3-mini', 'o3-mini (High reasoning)']);
+					presetModels = ['gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6-luna'];
+					modelOptions.push(['gpt-6.2-sol', 'GPT-6.2 Sol (Recommended)']);
+					modelOptions.push(['gpt-6.2-astra', 'GPT-6.2 Astra (Flagship Reasoning)']);
+					modelOptions.push(['gpt-6-luna', 'GPT-6 Luna (Fast & Cost-effective)']);
 					break;
 				case 'claude':
-					presetModels = ['claude-3-7-sonnet-latest', 'claude-3-5-sonnet-latest', 'claude-3-5-haiku-latest'];
-					modelOptions.push(['claude-3-7-sonnet-latest', 'Claude 3.7 Sonnet (Hybrid thinking)']);
-					modelOptions.push(['claude-3-5-sonnet-latest', 'Claude 3.5 Sonnet (Industry standard)']);
-					modelOptions.push(['claude-3-5-haiku-latest', 'Claude 3.5 Haiku (Fast & Lightweight)']);
+					presetModels = ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5'];
+					modelOptions.push(['claude-sonnet-5-5', 'Claude Sonnet 5.5 (Recommended)']);
+					modelOptions.push(['claude-opus-5-5', 'Claude Opus 5.5 (Flagship)']);
+					modelOptions.push(['claude-haiku-5-5', 'Claude Haiku 5.5 (Fast & Lightweight)']);
 					break;
 				case 'siliconflow':
-					presetModels = ['deepseek-ai/DeepSeek-V3', 'deepseek-ai/DeepSeek-R1', 'Qwen/Qwen2.5-72B-Instruct'];
-					modelOptions.push(['deepseek-ai/DeepSeek-V3', 'DeepSeek-V3 (Mainstream)']);
-					modelOptions.push(['deepseek-ai/DeepSeek-R1', 'DeepSeek-R1 (Full reasoning)']);
-					modelOptions.push(['Qwen/Qwen2.5-72B-Instruct', 'Qwen 2.5 72B']);
+					presetModels = ['deepseek-ai/DeepSeek-V4-Flash', 'deepseek-ai/DeepSeek-V4-Pro', 'Qwen/Qwen3.8-27B'];
+					modelOptions.push(['deepseek-ai/DeepSeek-V4-Flash', 'DeepSeek-V4-Flash (Recommended)']);
+					modelOptions.push(['deepseek-ai/DeepSeek-V4-Pro', 'DeepSeek-V4-Pro (Flagship)']);
+					modelOptions.push(['Qwen/Qwen3.8-27B', 'Qwen 3.8 27B']);
 					break;
 				case 'moonshot':
-					presetModels = ['moonshot-v1-auto', 'moonshot-v1-8k', 'moonshot-v1-32k'];
-					modelOptions.push(['moonshot-v1-auto', 'Kimi Auto (Adaptive / Recommended)']);
-					modelOptions.push(['moonshot-v1-8k', 'Kimi 8k (Short text)']);
-					modelOptions.push(['moonshot-v1-32k', 'Kimi 32k (Long text)']);
+					presetModels = ['kimi-k3.1-pro', 'kimi-k3.1-pro-highspeed', 'kimi-k3'];
+					modelOptions.push(['kimi-k3.1-pro', 'Kimi K3.1 Pro (Flagship / Recommended)']);
+					modelOptions.push(['kimi-k3.1-pro-highspeed', 'Kimi K3.1 Pro Highspeed (Fast)']);
+					modelOptions.push(['kimi-k3', 'Kimi K3 (Previous Flagship)']);
 					break;
 				case 'zhipu':
-					presetModels = ['glm-4-plus', 'glm-4-flash', 'glm-4-air'];
-					modelOptions.push(['glm-4-plus', 'GLM-4 Plus (Flagship / Recommended)']);
-					modelOptions.push(['glm-4-flash', 'GLM-4 Flash (Fast)']);
-					modelOptions.push(['glm-4-air', 'GLM-4 Air (Cost-effective)']);
+					presetModels = ['glm-5.4', 'glm-5.3-flash', 'glm-5.3'];
+					modelOptions.push(['glm-5.4', 'GLM-5.4 (Latest Flagship / Recommended)']);
+					modelOptions.push(['glm-5.3-flash', 'GLM-5.3 Flash (Fast & Cost-effective)']);
+					modelOptions.push(['glm-5.3', 'GLM-5.3 (Flagship)']);
 					break;
 				case 'openrouter':
-					presetModels = ['deepseek/deepseek-chat', 'anthropic/claude-3.7-sonnet', 'google/gemini-2.5-flash'];
-					modelOptions.push(['deepseek/deepseek-chat', 'DeepSeek V3']);
-					modelOptions.push(['anthropic/claude-3.7-sonnet', 'Claude 3.7 Sonnet']);
-					modelOptions.push(['google/gemini-2.5-flash', 'Gemini 2.5 Flash']);
+					presetModels = ['deepseek/deepseek-v4-flash', 'anthropic/claude-sonnet-5.5', 'google/gemini-3.8-flash'];
+					modelOptions.push(['deepseek/deepseek-v4-flash', 'DeepSeek V4 Flash']);
+					modelOptions.push(['anthropic/claude-sonnet-5.5', 'Claude Sonnet 5.5']);
+					modelOptions.push(['google/gemini-3.8-flash', 'Gemini 3.8 Flash']);
 					break;
 				case 'groq':
-					presetModels = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'mixtral-8x7b-32768'];
-					modelOptions.push(['llama-3.3-70b-versatile', 'Llama 3.3 70B (Open-source main)']);
-					modelOptions.push(['llama-3.1-8b-instant', 'Llama 3.1 8B (Sub-second response)']);
-					modelOptions.push(['mixtral-8x7b-32768', 'Mixtral 8x7B (MoE)']);
+					presetModels = ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'llama-3.3-70b-versatile'];
+					modelOptions.push(['openai/gpt-oss-120b', 'GPT-OSS 120B (Recommended)']);
+					modelOptions.push(['qwen/qwen3.8-27b', 'Qwen 3.8 27B (Multilingual)']);
+					modelOptions.push(['llama-3.3-70b-versatile', 'Llama 3.3 70B (Fast & Stable)']);
 					break;
 				default:
 					presetModels = [];
@@ -728,7 +742,7 @@ class TranslatorSettingTab extends PluginSettingTab {
 					.setName(`Custom ${name} Model ID`)
 					.setDesc(`Enter custom model ID for ${name}`)
 					.addText(text => text
-						.setPlaceholder('e.g. gpt-4.5-preview / qwen-omni-turbo')
+						.setPlaceholder('e.g. gpt-6.2-sol / qwen4-max')
 						.setValue(currentModel === '__custom__' ? '' : currentModel)
 						.onChange(async (value) => {
 							this.plugin.settings[`${keyPrefix}Model`] = value.trim() || '__custom__';
@@ -741,12 +755,23 @@ class TranslatorSettingTab extends PluginSettingTab {
 	addCustomProviderSettings(containerEl) {
 		new Setting(containerEl)
 			.setName('Custom API URL')
-			.setDesc('Enter the complete chat completions API URL')
+			.setDesc('Enter the base API URL (e.g. https://api.openai.com/v1)')
 			.addText(text => text
-				.setPlaceholder('https://api.openai.com/v1/chat/completions')
+				.setPlaceholder('https://api.openai.com/v1')
 				.setValue(this.plugin.settings.customUrl)
 				.onChange(async (value) => {
 					this.plugin.settings.customUrl = value.trim();
+					await this.plugin.saveSettings();
+				}));
+
+		new Setting(containerEl)
+			.setName('Custom API Endpoint Path')
+			.setDesc('Path appended to Custom API URL (default: /chat/completions). Leave empty if URL is already complete.')
+			.addText(text => text
+				.setPlaceholder('/chat/completions')
+				.setValue(this.plugin.settings.customEndpoint !== undefined ? this.plugin.settings.customEndpoint : '/chat/completions')
+				.onChange(async (value) => {
+					this.plugin.settings.customEndpoint = value.trim();
 					await this.plugin.saveSettings();
 				}));
 
@@ -765,7 +790,7 @@ class TranslatorSettingTab extends PluginSettingTab {
 			.setName('Custom Model ID')
 			.setDesc('Enter the model ID')
 			.addText(text => text
-				.setPlaceholder('e.g. gpt-4o')
+				.setPlaceholder('e.g. gpt-6.2-sol')
 				.setValue(this.plugin.settings.customModel)
 				.onChange(async (value) => {
 					this.plugin.settings.customModel = value.trim();
